@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.pem
+*.key
+__pycache__/
+*.pyc
+benchmarks/
+sample-datasets/large/*.csv
+sample-datasets/large/*.json
+
+frontend/AGENTS.md

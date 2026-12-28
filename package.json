@@ -1,0 +1,27 @@
+{
+  "name": "cloud-data-processing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev frontend --hostname 127.0.0.1",
+    "build": "next build frontend",
+    "start": "next start frontend --hostname 0.0.0.0",
+    "start:local": "next start frontend --hostname 127.0.0.1",
+    "test": "node --test backend/operations.test.js",
+    "benchmark": "node --env-file-if-exists=frontend/.env.local backend/benchmark.js",
+    "benchmark:generate": "node backend/generate-benchmark.js",
+    "benchmark:report": "node backend/benchmark-report.js",
+    "test:spark": "python backend/spark/test_emr_job.py"
+  },
+  "dependencies": {
+    "@aws-sdk/client-emr": "^3.1197.0",
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "next": "16.5.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}
