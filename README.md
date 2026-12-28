@@ -46,7 +46,7 @@ Requirements: Node.js 22 or later, AWS CLI v2, an S3 bucket and an EMR on EC2 cl
    Copy-Item frontend/.env.example frontend/.env.local
    ```
 
-   Set the region, profile, bucket name and active cluster ID in `frontend/.env.local`. Do not put AWS credentials in the source code or commit local environment files.
+   Set the region, profile, bucket name and active cluster ID in `frontend/.env.local`. Set `DEMO_USERNAME`, `DEMO_PASSWORD` (at least 24 characters; use a long random password), and `DEMO_ORIGIN` (the exact app origin without a trailing slash). Do not commit local environment files or credentials.
 6. Start the app:
 
    ```powershell
@@ -55,7 +55,7 @@ Requirements: Node.js 22 or later, AWS CLI v2, an S3 bucket and an EMR on EC2 cl
 
    Open http://127.0.0.1:3000. Restart the server after changing the environment settings. For a production build on your machine, run `npm run build` and `npm run start:local`. If PowerShell blocks npm scripts, use `npm.cmd` instead of `npm`.
 
-The application runs locally, but all application Spark jobs run on AWS EMR. The app is intended for a single trusted user; do not expose it publicly without authentication and suitable server-side access controls.
+The application runs locally, but all application Spark jobs run on AWS EMR. The app uses shared HTTP Basic authentication for a small, trusted demonstration. All data and job endpoints require the same credentials, and write requests must come from the configured origin. Use HTTPS for remote access. This is not a multi-user account system; every authorized visitor can access the same datasets and submit jobs. Keep the password private and use narrowly scoped AWS credentials. Never expose a public deployment with AWS access unless its authentication is configured and tested.
 
 ## Demonstration
 

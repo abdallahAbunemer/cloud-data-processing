@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { validateDataset, validate_operation_options, select_group_columns } from './src/validation.js';
 import { mapState } from './src/jobs.js';
 import { checkId } from './src/storage.js';
+import { authorize } from './src/auth.js';
 const file = (name, content) => new File([content], name);
 test('CSV validates rows and column names', async () => {
   assert.equal((await validateDataset(file('data.csv', 'region,amount\nA,5\nB,10\n'))).format, 'csv');
@@ -42,4 +43,49 @@ test('operation validation and status mapping', () => {
     'failed',
   ]);
   assert.throws(() => checkId('../file'));
+});
+
+test('demo authentication rejects missing configuration and invalid credentials', () => {
+  const env = {
+    DEMO_USERNAME: 'admin',
+    DEMO_PASSWORD: 'a-test-password-with-at-least-24-characters',
+    DEMO_ORIGIN: 'http://127.0.0.1:3000',
+  };
+  const request = new Request(env.DEMO_ORIGIN);
+  assert.equal(authorize(request, {}).status, 503);
+  const denied = authorize(request, env);
+  assert.equal(denied.status, 401);
+  assert.match(denied.headers.get('WWW-Authenticate'), /^Basic /);
+  assert.equal(
+    authorize(new Request(env.DEMO_ORIGIN, { headers: { authorization: 'Basic invalid' } }), env).status,
+    401
+  );
+
+  const authorization =
+    'Basic ' + Buffer.from(env.DEMO_USERNAME + ':' + env.DEMO_PASSWORD).toString('base64');
+  assert.equal(authorize(new Request(env.DEMO_ORIGIN, { headers: { authorization } }), env), null);
+  assert.equal(
+    authorize(new Request(env.DEMO_ORIGIN, { method: 'POST', headers: { authorization } }), env).status,
+    403
+  );
+  assert.equal(
+    authorize(
+      new Request(env.DEMO_ORIGIN, {
+        method: 'POST',
+        headers: { authorization, origin: 'https://other.example' },
+      }),
+      env
+    ).status,
+    403
+  );
+  assert.equal(
+    authorize(
+      new Request(env.DEMO_ORIGIN, {
+        method: 'POST',
+        headers: { authorization, origin: env.DEMO_ORIGIN },
+      }),
+      env
+    ),
+    null
+  );
 });

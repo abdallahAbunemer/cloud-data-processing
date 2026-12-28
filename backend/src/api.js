@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { authorize } from './auth.js';
 import {
   UploadError,
   validateDataset,
@@ -30,10 +31,14 @@ function respond(task) {
     );
   });
 }
-export function getJobs() {
+export function getJobs(request) {
+  const denied = authorize(request);
+  if (denied) return denied;
   return respond(listJobs().then((jobs) => json({ jobs })));
 }
 export function getSavedDataset(request, { params }) {
+  const denied = authorize(request);
+  if (denied) return denied;
   return respond(
     (async () => {
       const { datasetId } = await params;
@@ -44,6 +49,8 @@ export function getSavedDataset(request, { params }) {
   );
 }
 export function postDataset(request) {
+  const denied = authorize(request);
+  if (denied) return denied;
   return respond(importDataset(request));
 }
 async function importDataset(request) {
@@ -70,11 +77,15 @@ async function importDataset(request) {
   return json({ jobId: job.id, status: job.status }, 202);
 }
 export function postGroupSum(request) {
+  const denied = authorize(request);
+  if (denied) return denied;
   return respond(
     runOperation(request, (options) => ({ kind: 'group', ...select_group_columns(options) }))
   );
 }
 export function postTableOperation(request) {
+  const denied = authorize(request);
+  if (denied) return denied;
   return respond(runOperation(request, validate_operation_options));
 }
 async function runOperation(request, check) {
@@ -90,6 +101,8 @@ async function runOperation(request, check) {
   return json({ jobId: job.id, status: job.status }, 202);
 }
 export function getJobDetails(request, { params }) {
+  const denied = authorize(request);
+  if (denied) return denied;
   return respond(
     (async () => {
       const { jobId } = await params;
