@@ -175,6 +175,8 @@ export async function refreshJob(job) {
         });
       }
       update.hasData = Boolean(result.hasData);
+      update.hasData = Boolean(result.hasData);
+      update.elapsedMs = result.elapsedMs ?? null;
     } catch (error) {
       update.status = "failed";
       update.error =
